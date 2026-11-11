@@ -1,6 +1,6 @@
-# Think Until Convergence
+# Multilevel Jacobian-Free Training of Fixed-Point Neural Networks
 
-**Fixed-point neural networks, multilevel gradients, and visual planning.**
+**Numerical implementation, verification, and computational analysis.**
 
 A reproducible numerical study of iterative neural computation: how states converge, how approximate gradients behave, and how multilevel sampling changes the cost of learning. Five experiments connect analytical reference solutions, independently checked gradients, three-seed neural training comparisons, and a visual planning demonstration.
 
@@ -22,8 +22,8 @@ The computational study is complete. A short technical report will be developed 
 Python 3.10+ with NumPy, Matplotlib, and Pillow. No GPU, model downloads, API keys, or external datasets are needed.
 
 ```bash
-git clone https://github.com/Axel-Fraud/Think-Until-Convergence.git
-cd Think-Until-Convergence
+git clone https://github.com/Axel-Fraud/Multilevel-Jacobian-Free-Training.git
+cd Multilevel-Jacobian-Free-Training
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
