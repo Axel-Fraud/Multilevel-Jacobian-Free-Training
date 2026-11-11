@@ -1,0 +1,64 @@
+{
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "steps": 600,
+  "batch": 64,
+  "learning_rate": 0.035,
+  "validation_size": 512,
+  "q": 0.88,
+  "levels": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "methods": [
+    {
+      "method": "Implicit",
+      "final_loss_mean": 0.0015567267172503629,
+      "final_loss_min": 0.0014475180648777888,
+      "final_loss_max": 0.0016594612366939193,
+      "mean_work": 698216000.0,
+      "mean_seconds": 1.2339307223446667
+    },
+    {
+      "method": "Fine JFB",
+      "final_loss_mean": 0.005905839724869909,
+      "final_loss_min": 0.004157062167878697,
+      "final_loss_max": 0.007829064746810641,
+      "mean_work": 482918400.0,
+      "mean_seconds": 0.42689359734261717
+    },
+    {
+      "method": "Adaptive JFB",
+      "final_loss_mean": 0.005905840486587838,
+      "final_loss_min": 0.004157062768890423,
+      "final_loss_max": 0.00782906380448407,
+      "mean_work": 439565120.0,
+      "mean_seconds": 0.8365487920042748
+    },
+    {
+      "method": "MLMC-JFB",
+      "final_loss_mean": 0.005899796024188775,
+      "final_loss_min": 0.004141459173165165,
+      "final_loss_max": 0.007807174716814774,
+      "mean_work": 107320320.0,
+      "mean_seconds": 0.36293099966133013
+    },
+    {
+      "method": "Coarse JFB",
+      "final_loss_mean": 0.01267380593394172,
+      "final_loss_min": 0.011601601343411896,
+      "final_loss_max": 0.013727446778831514,
+      "mean_work": 25804800.0,
+      "mean_seconds": 0.192511014000047
+    }
+  ],
+  "timing_scope": "Includes training, pilot estimation and validation; machine-dependent",
+  "cost_scope": "Training and pilots only; leading arithmetic proxy; nonlinearities and Python overhead omitted"
+}

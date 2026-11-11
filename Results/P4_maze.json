@@ -1,0 +1,169 @@
+{
+  "gamma": 0.985,
+  "path_length": 248,
+  "traversable_states": 721,
+  "iterations": 249,
+  "max_distance": 248,
+  "benchmark": [
+    {
+      "cells": 5,
+      "seed": 0,
+      "states": 49,
+      "iterations": 21,
+      "path_length": 16,
+      "max_distance": 20
+    },
+    {
+      "cells": 5,
+      "seed": 1,
+      "states": 49,
+      "iterations": 25,
+      "path_length": 24,
+      "max_distance": 24
+    },
+    {
+      "cells": 5,
+      "seed": 2,
+      "states": 49,
+      "iterations": 25,
+      "path_length": 24,
+      "max_distance": 24
+    },
+    {
+      "cells": 5,
+      "seed": 3,
+      "states": 49,
+      "iterations": 23,
+      "path_length": 16,
+      "max_distance": 22
+    },
+    {
+      "cells": 9,
+      "seed": 0,
+      "states": 161,
+      "iterations": 105,
+      "path_length": 104,
+      "max_distance": 104
+    },
+    {
+      "cells": 9,
+      "seed": 1,
+      "states": 161,
+      "iterations": 73,
+      "path_length": 72,
+      "max_distance": 72
+    },
+    {
+      "cells": 9,
+      "seed": 2,
+      "states": 161,
+      "iterations": 97,
+      "path_length": 96,
+      "max_distance": 96
+    },
+    {
+      "cells": 9,
+      "seed": 3,
+      "states": 161,
+      "iterations": 109,
+      "path_length": 108,
+      "max_distance": 108
+    },
+    {
+      "cells": 13,
+      "seed": 0,
+      "states": 337,
+      "iterations": 165,
+      "path_length": 164,
+      "max_distance": 164
+    },
+    {
+      "cells": 13,
+      "seed": 1,
+      "states": 337,
+      "iterations": 123,
+      "path_length": 116,
+      "max_distance": 122
+    },
+    {
+      "cells": 13,
+      "seed": 2,
+      "states": 337,
+      "iterations": 113,
+      "path_length": 112,
+      "max_distance": 112
+    },
+    {
+      "cells": 13,
+      "seed": 3,
+      "states": 337,
+      "iterations": 201,
+      "path_length": 200,
+      "max_distance": 200
+    },
+    {
+      "cells": 17,
+      "seed": 0,
+      "states": 577,
+      "iterations": 305,
+      "path_length": 304,
+      "max_distance": 304
+    },
+    {
+      "cells": 17,
+      "seed": 1,
+      "states": 577,
+      "iterations": 353,
+      "path_length": 352,
+      "max_distance": 352
+    },
+    {
+      "cells": 17,
+      "seed": 2,
+      "states": 577,
+      "iterations": 169,
+      "path_length": 168,
+      "max_distance": 168
+    },
+    {
+      "cells": 17,
+      "seed": 3,
+      "states": 577,
+      "iterations": 273,
+      "path_length": 272,
+      "max_distance": 272
+    },
+    {
+      "cells": 21,
+      "seed": 0,
+      "states": 881,
+      "iterations": 373,
+      "path_length": 372,
+      "max_distance": 372
+    },
+    {
+      "cells": 21,
+      "seed": 1,
+      "states": 881,
+      "iterations": 379,
+      "path_length": 124,
+      "max_distance": 378
+    },
+    {
+      "cells": 21,
+      "seed": 2,
+      "states": 881,
+      "iterations": 259,
+      "path_length": 252,
+      "max_distance": 258
+    },
+    {
+      "cells": 21,
+      "seed": 3,
+      "states": 881,
+      "iterations": 369,
+      "path_length": 368,
+      "max_distance": 368
+    }
+  ]
+}

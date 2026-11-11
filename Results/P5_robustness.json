@@ -1,0 +1,332 @@
+{
+  "q_values": [
+    0.3,
+    0.5,
+    0.7,
+    0.85,
+    0.93,
+    0.98
+  ],
+  "base_budgets": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "gain_matrix": [
+    [
+      8.787550567692042,
+      8.083316904138206,
+      7.061157341365704,
+      5.93899627283676,
+      5.134705793517818,
+      4.493193867274756
+    ],
+    [
+      7.2031789098980905,
+      6.785882575602612,
+      6.067862643229979,
+      5.214652918338731,
+      4.5766086207758105,
+      4.053641367158993
+    ],
+    [
+      5.1140197708011055,
+      5.00127983735345,
+      4.661347771843657,
+      4.1478487920716,
+      3.7189823573875804,
+      3.3493676159146095
+    ],
+    [
+      3.165384260153437,
+      3.160440283166999,
+      3.100223842348887,
+      2.9064099936025234,
+      2.681556181856876,
+      2.4637685878927718
+    ],
+    [
+      1.7898012914762091,
+      1.7898034848901376,
+      1.7880501674344365,
+      1.75868725600112,
+      1.6829856197140831,
+      1.590748218025323
+    ]
+  ],
+  "records": [
+    {
+      "q": 0.3,
+      "base": 1,
+      "fine_variance": 0.43311122466762997,
+      "mlmc_variance": 0.4331125155274662,
+      "fine_work": 12576,
+      "mlmc_expected_work": 1431.1112546422114,
+      "equal_mse_work_gain": 8.787550567692042
+    },
+    {
+      "q": 0.3,
+      "base": 2,
+      "fine_variance": 0.43311122466762997,
+      "mlmc_variance": 0.4331112915640443,
+      "fine_work": 12576,
+      "mlmc_expected_work": 1745.895557347159,
+      "equal_mse_work_gain": 7.2031789098980905
+    },
+    {
+      "q": 0.3,
+      "base": 4,
+      "fine_variance": 0.43311122466762997,
+      "mlmc_variance": 0.4331112248550155,
+      "fine_work": 12576,
+      "mlmc_expected_work": 2459.122287004569,
+      "equal_mse_work_gain": 5.1140197708011055
+    },
+    {
+      "q": 0.3,
+      "base": 8,
+      "fine_variance": 0.43311122466762997,
+      "mlmc_variance": 0.4331112246676413,
+      "fine_work": 12576,
+      "mlmc_expected_work": 3972.977359592377,
+      "equal_mse_work_gain": 3.165384260153437
+    },
+    {
+      "q": 0.3,
+      "base": 16,
+      "fine_variance": 0.43311122466762997,
+      "mlmc_variance": 0.43311122466762986,
+      "fine_work": 12576,
+      "mlmc_expected_work": 7026.4783358310415,
+      "equal_mse_work_gain": 1.7898012914762091
+    },
+    {
+      "q": 0.5,
+      "base": 1,
+      "fine_variance": 0.569734269094176,
+      "mlmc_variance": 0.5697699579090721,
+      "fine_work": 12576,
+      "mlmc_expected_work": 1555.699525734491,
+      "equal_mse_work_gain": 8.083316904138206
+    },
+    {
+      "q": 0.5,
+      "base": 2,
+      "fine_variance": 0.569734269094176,
+      "mlmc_variance": 0.5697394960544889,
+      "fine_work": 12576,
+      "mlmc_expected_work": 1853.2422988328642,
+      "equal_mse_work_gain": 6.785882575602612
+    },
+    {
+      "q": 0.5,
+      "base": 4,
+      "fine_variance": 0.569734269094176,
+      "mlmc_variance": 0.5697343850429842,
+      "fine_work": 12576,
+      "mlmc_expected_work": 2514.5558436228957,
+      "equal_mse_work_gain": 5.00127983735345
+    },
+    {
+      "q": 0.5,
+      "base": 8,
+      "fine_variance": 0.569734269094176,
+      "mlmc_variance": 0.5697342692020526,
+      "fine_work": 12576,
+      "mlmc_expected_work": 3979.1924133484,
+      "equal_mse_work_gain": 3.160440283166999
+    },
+    {
+      "q": 0.5,
+      "base": 16,
+      "fine_variance": 0.569734269094176,
+      "mlmc_variance": 0.5697342690941769,
+      "fine_work": 12576,
+      "mlmc_expected_work": 7026.46972484352,
+      "equal_mse_work_gain": 1.7898034848901376
+    },
+    {
+      "q": 0.7,
+      "base": 1,
+      "fine_variance": 0.7772386345497289,
+      "mlmc_variance": 0.7778501260853048,
+      "fine_work": 12576,
+      "mlmc_expected_work": 1779.6110493125013,
+      "equal_mse_work_gain": 7.061157341365704
+    },
+    {
+      "q": 0.7,
+      "base": 2,
+      "fine_variance": 0.7772386345497289,
+      "mlmc_variance": 0.7774232733497496,
+      "fine_work": 12576,
+      "mlmc_expected_work": 2072.0662161873342,
+      "equal_mse_work_gain": 6.067862643229979
+    },
+    {
+      "q": 0.7,
+      "base": 4,
+      "fine_variance": 0.7772386345497289,
+      "mlmc_variance": 0.7772560238612418,
+      "fine_work": 12576,
+      "mlmc_expected_work": 2697.8717865586204,
+      "equal_mse_work_gain": 4.661347771843657
+    },
+    {
+      "q": 0.7,
+      "base": 8,
+      "fine_variance": 0.7772386345497289,
+      "mlmc_variance": 0.7772388290896595,
+      "fine_work": 12576,
+      "mlmc_expected_work": 4056.4802710331687,
+      "equal_mse_work_gain": 3.100223842348887
+    },
+    {
+      "q": 0.7,
+      "base": 16,
+      "fine_variance": 0.7772386345497289,
+      "mlmc_variance": 0.7772386345983567,
+      "fine_work": 12576,
+      "mlmc_expected_work": 7033.35970559356,
+      "equal_mse_work_gain": 1.7880501674344365
+    },
+    {
+      "q": 0.85,
+      "base": 1,
+      "fine_variance": 1.0373400332184282,
+      "mlmc_variance": 1.0426663897918371,
+      "fine_work": 12576,
+      "mlmc_expected_work": 2106.712345282465,
+      "equal_mse_work_gain": 5.93899627283676
+    },
+    {
+      "q": 0.85,
+      "base": 2,
+      "fine_variance": 1.0373400332184282,
+      "mlmc_variance": 1.0398058042537544,
+      "fine_work": 12576,
+      "mlmc_expected_work": 2405.946812908026,
+      "equal_mse_work_gain": 5.214652918338731
+    },
+    {
+      "q": 0.85,
+      "base": 4,
+      "fine_variance": 1.0373400332184282,
+      "mlmc_variance": 1.037892991401092,
+      "fine_work": 12576,
+      "mlmc_expected_work": 3030.3177659970893,
+      "equal_mse_work_gain": 4.1478487920716
+    },
+    {
+      "q": 0.85,
+      "base": 8,
+      "fine_variance": 1.0373400332184282,
+      "mlmc_variance": 1.0373774019353363,
+      "fine_work": 12576,
+      "mlmc_expected_work": 4326.831730992294,
+      "equal_mse_work_gain": 2.9064099936025234
+    },
+    {
+      "q": 0.85,
+      "base": 16,
+      "fine_variance": 1.0373400332184282,
+      "mlmc_variance": 1.0373402412651933,
+      "fine_work": 12576,
+      "mlmc_expected_work": 7150.786721670556,
+      "equal_mse_work_gain": 1.75868725600112
+    },
+    {
+      "q": 0.93,
+      "base": 1,
+      "fine_variance": 1.252445893320214,
+      "mlmc_variance": 1.2715441727110428,
+      "fine_work": 12576,
+      "mlmc_expected_work": 2412.4286929987898,
+      "equal_mse_work_gain": 5.134705793517818
+    },
+    {
+      "q": 0.93,
+      "base": 2,
+      "fine_variance": 1.252445893320214,
+      "mlmc_variance": 1.2632952642375763,
+      "fine_work": 12576,
+      "mlmc_expected_work": 2724.287008537083,
+      "equal_mse_work_gain": 4.5766086207758105
+    },
+    {
+      "q": 0.93,
+      "base": 4,
+      "fine_variance": 1.252445893320214,
+      "mlmc_variance": 1.2560629276761424,
+      "fine_work": 12576,
+      "mlmc_expected_work": 3371.832450098044,
+      "equal_mse_work_gain": 3.7189823573875804
+    },
+    {
+      "q": 0.93,
+      "base": 8,
+      "fine_variance": 1.252445893320214,
+      "mlmc_variance": 1.252990043794464,
+      "fine_work": 12576,
+      "mlmc_expected_work": 4687.77740332967,
+      "equal_mse_work_gain": 2.681556181856876
+    },
+    {
+      "q": 0.93,
+      "base": 16,
+      "fine_variance": 1.252445893320214,
+      "mlmc_variance": 1.2524664060065889,
+      "fine_work": 12576,
+      "mlmc_expected_work": 7472.312231937686,
+      "equal_mse_work_gain": 1.6829856197140831
+    },
+    {
+      "q": 0.98,
+      "base": 1,
+      "fine_variance": 1.426267458960906,
+      "mlmc_variance": 1.4730631579732973,
+      "fine_work": 12576,
+      "mlmc_expected_work": 2709.985562568448,
+      "equal_mse_work_gain": 4.493193867274756
+    },
+    {
+      "q": 0.98,
+      "base": 2,
+      "fine_variance": 1.426267458960906,
+      "mlmc_variance": 1.456344851054122,
+      "fine_work": 12576,
+      "mlmc_expected_work": 3038.323092212332,
+      "equal_mse_work_gain": 4.053641367158993
+    },
+    {
+      "q": 0.98,
+      "base": 4,
+      "fine_variance": 1.426267458960906,
+      "mlmc_variance": 1.4389293920374706,
+      "fine_work": 12576,
+      "mlmc_expected_work": 3721.698622442296,
+      "equal_mse_work_gain": 3.3493676159146095
+    },
+    {
+      "q": 0.98,
+      "base": 8,
+      "fine_variance": 1.426267458960906,
+      "mlmc_variance": 1.4291426821843602,
+      "fine_work": 12576,
+      "mlmc_expected_work": 5094.106245982376,
+      "equal_mse_work_gain": 2.4637685878927718
+    },
+    {
+      "q": 0.98,
+      "base": 16,
+      "fine_variance": 1.426267458960906,
+      "mlmc_variance": 1.426501616355322,
+      "fine_work": 12576,
+      "mlmc_expected_work": 7904.416005128784,
+      "equal_mse_work_gain": 1.590748218025323
+    }
+  ],
+  "scope": "Expected variance-work gain at fixed parameters; no pilot costs or SGD claims"
+}

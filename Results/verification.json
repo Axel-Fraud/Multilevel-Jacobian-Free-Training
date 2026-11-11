@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "checks": {
+    "implicit_finite_difference_relative_error": 4.424363607841918e-10,
+    "jfb_detached_finite_difference_relative_error": 5.838775312526201e-10,
+    "fixed_point_residual": 9.784034101076975e-14
+  },
+  "max_forced_level_gradient_difference": 0.0,
+  "checks_performed": [
+    "Implicit gradient finite differences",
+    "Detached JFB finite differences",
+    "Every forced MLMC tail level and exact expectation",
+    "Forward/backward work counters",
+    "Matched initializations for all methods",
+    "15 saved-model validation losses",
+    "Six unseen mazes: BFS shortest path and residual certificate",
+    "PNG integrity and GIF frames"
+  ]
+}

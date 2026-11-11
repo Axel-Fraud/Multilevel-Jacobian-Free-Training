@@ -1,0 +1,5 @@
+{
+  "implicit_finite_difference_relative_error": 4.424363607841918e-10,
+  "jfb_detached_finite_difference_relative_error": 5.838775312526201e-10,
+  "fixed_point_residual": 9.784034101076975e-14
+}
