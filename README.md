@@ -1,106 +1,110 @@
-# Multilevel Jacobian-Free Training of Fixed-Point Neural Networks
+# FIELD — Computational Labyrinth
 
-**Numerical implementation, verification, and computational analysis.**
+### Watch two solvers find their way through the same 3D maze.
 
-A reproducible numerical study of iterative neural computation: how states converge, how approximate gradients behave, and how multilevel sampling changes the cost of learning. Five experiments connect analytical reference solutions, independently checked gradients, three-seed neural training comparisons, and a visual planning demonstration.
+**FIELD is an interactive Mac desktop app for exploring fixed-point computation.** Orbit a glowing three-dimensional labyrinth, watch Bellman and Laplace fields evolve side by side, close a passage, and measure what happens. Shared geometry and independent numerical state turn the visualization into a reproducible experiment.
 
-![Discounted fixed-point maze planning](Animations/P4_Maze_Convergence.gif)
+![FIELD desktop app: two synchronized 3D maze views, independent compute stopwatches, route lengths, and experiment controls](visualization/assets/field-desktop.png)
 
-*Discounted Bellman iteration propagates value through the maze and recovers a shortest path verified by breadth-first search. This planning demonstration is separate from the trained neural regression model.*
+**[Open the app](#open-field-on-your-mac) · [Explore the experiment](#inside-the-app) · [Understand the measurements](#the-data) · [Read the original research](docs/RESEARCH.md)**
 
-### Numerical highlights
+## Open FIELD on your Mac
 
-- **Gradient checks:** implicit and detached-state JFB gradients agree with finite differences to relative error below 1e-9.
-- **Multilevel estimation:** exact finite-population expectation checks, coupled correction variances, and replicated mean-square-error studies.
-- **Training:** MLMC–JFB reaches nearly the same validation loss as fixed-budget JFB with about **4.5× less modeled arithmetic work** in this small experiment, including pilot costs. Wall-clock gains are smaller and reported separately.
-- **Robustness:** contraction-strength and hierarchy sweeps show how numerical accuracy and estimator efficiency change.
+### Already built on this computer
 
-The computational study is complete. A short technical report will be developed separately.
+Open the **`Fixed Reasoners`** folder in Finder and double-click **`FIELD.app`** at the top level. That is the application. It opens in its own window; Chrome and Google are not needed.
 
-## Run
+If you are looking at VS Code:
 
-Python 3.10+ with NumPy, Matplotlib, and Pillow. No GPU, model downloads, API keys, or external datasets are needed.
+1. Find **`FIELD.app`** in the left-hand Explorer.
+2. Right-click it and choose **Reveal in Finder**.
+3. Double-click **FIELD** in Finder.
 
-```bash
+VS Code displays application bundles as folders; clicking a source file does not launch the app. The actual bundle lives at `visualization/desktop/FIELD.app`; the top-level `FIELD.app` points to it.
+
+**To build or refresh the app:** double-click **`Open FIELD.command`** in Finder. This launcher checks the source files, rebuilds when needed, and opens the app. A Terminal window may appear while the launcher works; the visualization itself runs in a separate app window. Quit an older running copy before opening a rebuilt version.
+
+### Fresh clone
+
+Requires **macOS 13+** and Apple's **Xcode Command Line Tools** to build. The repository contains source; the generated application bundle is intentionally excluded from Git.
+
+```sh
 git clone https://github.com/Axel-Fraud/Multilevel-Jacobian-Free-Training.git
 cd Multilevel-Jacobian-Free-Training
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python run_all.py
+bash visualization/desktop/build.sh
 ```
 
-To regenerate training plots from stored results, use `python P3_Training.py --plot-only`. To update the static maze figure without regenerating the animation, use `python P4_Maze.py --plot-only`.
+Then double-click the generated top-level **FIELD.app**. No Python, Node.js, package installation, model download, or external account is required to run the built desktop app. Its assets are bundled locally.
 
-Run one experiment with `python run_all.py --only 3`, or run `python verify.py` after the saved results exist. Windows activation: `.venv\Scripts\activate`.
+## Inside the app
 
-## Experiments
+| Control | What to explore |
+|---|---|
+| **Propagate / Pause / Step** | Watch the actual numerical field evolve, or inspect one update at a time. |
+| **Compare two solvers** | View the same maze with a shared camera and independent solver states. |
+| **Update rule** | Compare discounted Bellman or breadth-first search against harmonic Laplace relaxation. |
+| **Compute stopwatches** | See each solver's accumulated update time alongside iteration counts and route lengths. |
+| **Benchmark · 7 runs** | Measure repeated complete solves without rendering or deliberate animation delays. |
+| **Export raw data** | Save benchmark measurements as JSON through a native Mac Save dialog. |
+| **Volume cutaway** | Peel away layers to inspect the interior of the 7 × 7 × 7 maze. |
+| **Block route & recompute** | Remove a passage after verifying an alternate route exists, then restart both solvers. |
+| **New maze** | Generate the next deterministic maze seed. |
+| **Immersive view** | Expand the scene; drag to orbit and scroll to zoom. |
 
-| Program | Numerical question | Outputs |
-|---|---|---|
-| `P1_Analytic.py` | Can we verify contraction error, residual bounds, and both gradient implementations? | Exact affine diagnostic; finite-difference checks |
-| `P2_Estimator.py` | Do coupled multilevel updates reduce variance per unit work? Are they unbiased for the declared target? | Correction variance, level probabilities, MSE–work study, update distribution |
-| `P3_Training.py` | Do the savings survive actual neural training? | Five methods × three seeds; loss against updates, counted work, and measured time |
-| `P4_Maze.py` | Can an iterative fixed-point planner solve a real planning instance? | Maze/value/path figure; convergence GIF; exact BFS comparisons |
-| `P5_Robustness.py` | How sensitive are the gains to contraction and the hierarchy? | Six contraction bounds × five base budgets; equal-MSE variance–work gains |
+The moving tracer follows the route extracted from the computed field. Colors come from numerical values. Glow and camera movement make those computations visible.
 
-`core.py` implements the neural model, solvers, gradients, estimator, and operation counters. `style.py` handles shared figure styling. `run_all.py` is the reproducible entry point; `verify.py` performs independent numerical checks.
+## The data
 
-## Model and target
+FIELD reports **iterations, maximum update residual, extracted route length, BFS shortest-path length, and compute time**. Both comparison views use the same iteration budget per playback tick. A short route can appear before its field has fully converged.
 
-The trained diagnostic is a **12-state contractive recurrent network**, not a Transformer:
+The repeatable benchmark uses:
 
-`f_B(z;x) = tanh(Az + Bx)`, with fixed `||A||_2 = 0.88 < 1`.
+- The same maze, start, and goal for both methods.
+- One discarded warm-up batch, then **seven measured batches per method** in alternating order.
+- Complete solves repeated for **at least 50 ms per batch**, divided by repetition count to reduce timer-resolution effects.
+- Median and min–max of the per-solve batch averages.
+- Raw export containing every batch's duration and repetition count, iterations, residual, route length, seed, graph size, timestamp, and environment.
 
-Only `B` is trained. The input has three Gaussian features plus a bias coordinate. A fixed readout predicts a noiseless equilibrium teacher target. The dataset has 3,072 training and 512 validation examples. All five methods share data, initializations, minibatch schedules, learning rate, and 600 SGD updates for each of three seeds.
+**Live stopwatches measure accumulated solver-update time, not animation duration.** Benchmark times include initialization, solve, and route extraction, but exclude drawing and UI delays. Sub-millisecond live totals are shown as below 1 ms. Timings depend on hardware, system load, runtime warm-up, and timer precision.
 
-- **Implicit:** converged forward state and an independently solved adjoint system.
-- **Fine JFB:** 64 forward iterations and one detached-state local backward.
-- **Adaptive JFB:** per-example residual stopping at 1e-7, then one local backward.
-- **MLMC–JFB:** a two-iteration base plus a randomized coupled correction over budgets 4, 8, 16, 32, 64. Probabilities are refreshed every 50 steps using a separate 128-example pilot, with a positive floor.
-- **Coarse JFB:** two iterations, with no fine corrections.
+Bellman and Laplace have **different targets**. Discounted Bellman values encode shortest-path distance; harmonic relaxation solves the graph Laplace equation and may yield a longer valid route. An equal update tolerance does not establish equal solution accuracy. The benchmark describes these implementations; it is not a general ranking of the algorithms.
 
-The randomized estimator is `G_0 + (G_H - G_(H-1))/p_H`. Its expectation is the **finest-level JFB mean**, not the exact implicit gradient. Both paired updates use the same sample, parameters, and trajectory. One local backward differentiates the loss at `f_B(stopgrad(z);x)`, matching the theoretical proposal's finite-state definition.
+Full definitions and limitations are in [the experiment guide](visualization/README.md).
 
-The maze solver is **classical discounted Bellman value iteration**, validated by breadth-first search. It is a separate demonstration, not evidence that the trained regression network solves mazes.
+## The research behind FIELD
 
-## Reading the outputs
+This repository began as **Multilevel Jacobian-Free Training of Fixed-Point Neural Networks**: a controlled numerical study of approximate gradients, coupled multilevel estimators, and training cost. FIELD extends its maze/PDE demonstrations into an interactive desktop experiment.
 
-- `Figures/`: five complete study figures, each as a high-resolution PNG and PDF.
-- `Figures/Panels/`: individual vector panels for readable inclusion in a short report.
-- `Animations/P4_Maze_Convergence.gif`: 55 sampled **actual iteration states**, ending with the verified shortest route.
-- `Results/`: raw arrays, training histories, checkpoints, summaries, environment metadata, and verification results.
+The original neural study reports nearly identical fine-JFB validation loss with **4.50× less modeled arithmetic work** and a smaller **1.18× measured runtime gain**. Those results concern a small synthetic regression model, not the 3D desktop maze.
 
-The comparison uses one matched learning rate rather than a separate hyperparameter search for each method; it is a controlled diagnostic, not a claim of optimal method tuning.
+**The current maze solvers are classical algorithms.** FIELD does not yet run a trained neural maze reasoner or demonstrate multilevel training speedups in 3D. That is a future research extension, alongside a shifting maze escape game.
 
-The first three experiments form the main numerical story for a 3–4 page paper. The robustness study and maze visualization are optional supporting material.
+- [Original neural model, experiments, figures, and references](docs/RESEARCH.md)
+- [Desktop app and numerical experiment guide](visualization/README.md)
+- [PDE extension and report notes](Report/README_PDE.md)
+- [Numerical outputs](Results/) · [Research figures](Figures/) · [Animations](Animations/)
 
-## Cost and uncertainty
+## Project map
 
-Arithmetic work is a leading-operation proxy. A forward sample costs `d² + d*ninput`; a local backward costs `d*ninput + 4d`; an implicit solve adds `2d³/3 + 2d²`. Nonlinear scalar operations and Python overhead are omitted. These are explicit approximations, not hardware FLOP measurements.
+| Location | Purpose |
+|---|---|
+| **`FIELD.app`** | Generated top-level shortcut to the Mac app. |
+| **`Open FIELD.command`** | Builds when necessary and launches the app. |
+| `visualization/index.html`, `style.css`, `app.js` | Interactive interface and 3D rendering. |
+| `visualization/solver.js` | Seeded maze generation, Bellman, harmonic relaxation, BFS, and passage removal. |
+| `visualization/benchmark.js` | Repeated complete-solve timing. |
+| `visualization/desktop/` | Native Mac window, local asset server, export dialog, and build script. |
+| `P1_Analytic.py`–`P6_Maze_PDE.py`, `core.py` | Original Python research experiments. |
+| `Report/`, `Results/`, `Figures/`, `Animations/` | Report sources and numerical artifacts. |
 
-Training counters include **pilot work**. Measured training times include pilots and validation; the training-only operation proxy excludes validation. The frozen-parameter robustness study excludes pilot overhead and is labeled accordingly. Runtime on this tiny CPU model is short and machine-dependent: a reduction in modeled work is not the same factor of wall-clock acceleration.
+## Verification
 
-Training bands show the **observed range across three seeds**, not a confidence interval. MSE bands show approximate 95% Monte Carlo intervals across 192 independent estimates per batch size. Frozen-estimator means refer to the finite empirical data distribution. Teacher-generated validation is an independent sample from the same synthetic distribution; there is no claim of generalization to language or puzzle benchmarks.
+With Node.js 18+ available, run:
 
-## Selected figures
+```sh
+node visualization/solver.test.js
+```
 
-### Training performance
+The checks cover seeded reproducibility, valid routes, Bellman agreement with the exact graph-distance formula, shortest-path lengths, connectivity after passage removal, and harmonic boundary values and residuals. Node is only needed for these checks, not for the app.
 
-![Training performance of implicit and multilevel JFB methods](Figures/P3_Training_Comparison.png)
-
-### Multilevel estimator analysis
-
-![Variance and computational efficiency of multilevel JFB estimation](Figures/P2_Multilevel_Estimator.png)
-
-See [`Figures/`](Figures/) for all five studies and individual PDF panels suitable for a technical paper. Numerical output and independent verification records are in [`Results/`](Results/).
-
-## References underlying the project
-
-Only the three references used in Paul's theoretical proposal are linked here:
-
-1. Movahedi et al., *Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers* (2026). https://arxiv.org/abs/2606.18206
-2. Fein-Ashley and Rashidinejad, *Solve the Loop: Attractor Models for Language and Reasoning* (2026). https://arxiv.org/abs/2605.12466
-3. Fung et al., *JFB: Jacobian-Free Backpropagation for Implicit Networks* (2022). https://doi.org/10.1609/aaai.v36i6.20619
-
-The code is an original controlled numerical study motivated by those methods; it does not reproduce their Transformer architectures or published performance.
+The original Python workflow remains available in [the research guide](docs/RESEARCH.md).

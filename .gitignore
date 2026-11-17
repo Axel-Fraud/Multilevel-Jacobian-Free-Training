@@ -4,3 +4,8 @@ __pycache__/
 venv/
 .DS_Store
 .vscode/
+
+# Rebuildable native visualization bundle
+visualization/desktop/FIELD.app/
+
+/FIELD.app

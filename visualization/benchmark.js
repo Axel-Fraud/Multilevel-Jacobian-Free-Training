@@ -1,0 +1,2 @@
+import {Solver} from './solver.js';
+export function benchmarkSolve(maze,method,minimumMs=50){let s,repetitions=0;const start=performance.now();do{s=new Solver(maze,method);while(!s.done&&s.iteration<200000)s.step();if(!s.done)throw new Error('Iteration limit reached');repetitions++;}while(performance.now()-start<minimumMs);const batchDurationMs=performance.now()-start;return {method,durationMs:batchDurationMs/repetitions,batchDurationMs,repetitions,iterations:s.iteration,residual:s.residual,moves:s.path.length-1,shortest:s.shortest.length-1,state:s};}

@@ -1,0 +1,1 @@
+{"name":"field-labyrinth","private":true,"type":"module","scripts":{"test":"node --test solver.test.js"}}
