@@ -1,102 +1,87 @@
-\documentclass[11pt,twocolumn]{article}
-\usepackage[letterpaper,margin=.65in,columnsep=.22in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,newtxtext,newtxmath,titlesec}
-\usepackage[font=footnotesize,labelfont=bf]{caption}
-\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue]{hyperref}
-\titleformat{\section}{\normalsize\bfseries}{\thesection.}{.5em}{}
-\titlespacing*{\section}{0pt}{7pt}{3pt}
-\setlength{\textfloatsep}{7pt}\setlength{\floatsep}{6pt}
-\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
-\newcommand{\E}{\mathbb E}
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.65in]{geometry}
+\usepackage{amsmath,graphicx,booktabs,newtxtext,newtxmath,microtype}
+\usepackage[font=small,hypcap=false]{caption}
+\usepackage[colorlinks=true,urlcolor=teal]{hyperref}
+\usepackage{xcolor,pgfplots}
+\pgfplotsset{compat=1.18}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\pagestyle{plain}
+\graphicspath{{./}{../visualization/assets/}}
 \begin{document}
-\raggedbottom
-\twocolumn[{\begin{center}
-{\Large\bfseries Multilevel Jacobian-Free Training of Fixed-Point Networks}\\[3pt]
-{\large Numerical Verification and Laplace-Based Maze Planning}\\[5pt]
-Axel Fraud\quad |\quad Colorado School of Mines\quad |\quad November 2026
+\begin{center}
+{\Large Solving a maze with heat diffusion}\\[5pt]
+Axel Fraud \quad $\mid$ \quad Colorado School of Mines \quad $\mid$ \quad MATH 550
 \end{center}
-\noindent\textbf{Abstract.} Coupled multilevel sampling reproduces fine-budget Jacobian-Free Backpropagation (JFB) training loss with $4.50\times$ less modeled arithmetic work and a $1.18\times$ measured runtime gain in a small contractive network. Independent checks verify gradients and the estimator target. A separate Laplace maze solver connects fixed-point iteration to source-free heat diffusion and recovers the original 248-move route, while looped mazes expose the limits of harmonic navigation.\par\vspace{8pt}}]
-\section{Model and multilevel gradient estimator}
-Fixed-point networks refine a shared latent state until convergence \cite{movahedi,fein}. We study a controlled recurrent model motivated by JFB \cite{jfb}:
-\begin{equation}
- z^{k+1}=f_B(z^k;x)=\tanh(Az^k+Bx),\quad z^0=0.
-\end{equation}
-Here $z\in\mathbb R^{12}$, $x\in\mathbb R^4$ contains three Gaussian features and a bias, and only $B$ is trained. The fixed symmetric positive definite matrix $A$ has $\|A\|_2=0.88$, guaranteeing contraction and a unique equilibrium $z^\star$. A fixed unit readout predicts $w^Tz^\star$ with loss $\tfrac12(w^Tz^\star-y)^2$. An independent teacher generates 3,072 training and 512 validation samples without observation noise.
 
-With $D=\operatorname{diag}(1-(z^\star)^2)$ and $v=(w^Tz^\star-y)w$, the implicit gradient satisfies
-\begin{equation}
- (I-A^TD)\lambda=v,\qquad g_{\rm imp}=(D\lambda)x^T.
-\end{equation}
-JFB holds a finite solver state $z$ fixed and differentiates one refreshed state $s=f_B(z;x)$:
-\begin{equation}
- G(z;x,y)=[(w^Ts-y)w\odot(1-s^2)]x^T.
-\end{equation}
-No derivatives propagate through the trajectory. Even at equilibrium JFB replaces $\lambda$ by $v$; it remains a surrogate gradient.
+\section*{Can a local rule find the exit?}
+Imagine holding the maze entrance hot and the exit cold while insulating every wall. At equilibrium, heat can flow only through open passages. My question was whether following the temperature downhill would get me to the exit, and whether the route would be the shortest one. This grew out of my work on fixed-point models. The maze solver itself is a fixed-point solver: its state is a field over the maze, and its update rule comes from the PDE. I trained the neural fixed-point model in this repository on a separate regression task.
 
-For budgets $K_\ell\in\{2,4,8,16,32,64\}$, let $Q_\ell=G(z^{K_\ell};x,y)$ and $\Delta_\ell=Q_\ell-Q_{\ell-1}$. Draw a tail level $H$ independently of the example, with $p_\ell>0$. Telescoping gives
-\begin{equation}
- \widehat G=Q_0+\Delta_H/p_H,\qquad \E\widehat G=\E Q_L.
-\end{equation}
-Paired corrections share the example, parameters, and nested trajectory. Pilot probabilities are proportional to $\sqrt{\E\|\Delta_\ell\|_F^2/C_\ell}$, mixed with a 0.003 probability floor per tail level; $C_\ell$ is correction work. The target is the finest JFB mean, not the implicit gradient.
+At each open cell $i$, I connect only the accessible neighbors $j\sim i$. I fix the entrance at $u_s=1$ and the exit at $u_g=0$. With unit spacing, the equilibrium satisfies
+\[
+  \sum_{j\sim i}(u_i-u_j)=0.
+\]
+A wall contributes no flux. After eliminating the two fixed cells I obtain $Lu=b$, where $b$ carries the boundary values. I solve this sparse system directly and also reach the same equilibrium by backward Euler relaxation, $(I+\tau L)u^{k+1}=u^k+\tau b$. Starting at the entrance, I move to the accessible neighbor with the lowest potential and check that every move strictly decreases it.
 
-\begin{figure*}[t]\centering
-\includegraphics[width=.9\textwidth]{Maze_PDE_Comparison.pdf}
-\caption{Bellman and Laplace fields recover the same 248-move route. Heat relaxation converges with a residual error certificate.}
-\end{figure*}
-\section{Verification and training results}
-Central finite differences ($h=10^{-6}$) give relative errors $4.42\times10^{-10}$ for the implicit gradient and $5.84\times10^{-10}$ for the detached JFB loss. An affine diagnostic verifies geometric convergence and residual error bounds. Forced-level checks verify corrections and counters; exact empirical enumeration verifies the estimator target to $8.64\times10^{-16}$. At the finest correction, coupling reduces variance from $1.77$ for independent examples to $1.36\times10^{-7}$.
-
-All five methods share data, initializations, minibatch schedules, batch size 64, learning rate 0.035, and 600 SGD updates across three seeds. Fine JFB uses 64 iterations; adaptive JFB stops per example at residual $10^{-7}$; coarse JFB uses two iterations. Implicit forward tolerance is $10^{-10}$. Multilevel pilots use 128 separate examples every 50 steps. Validation uses converged states.
-\begin{table}[t]\centering\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrr}\toprule
-Method & Loss ($10^{-3}$) & Work ($10^8$) & Time (s)\\\midrule
-Implicit & 1.557 & 6.982 & 1.234\\
-Fine JFB & 5.906 & 4.829 & 0.427\\
-Adaptive JFB & 5.906 & 4.396 & 0.837\\
-MLMC--JFB & 5.900 & 1.073 & 0.363\\
-Coarse JFB & 12.674 & 0.258 & 0.193\\\bottomrule
+\section*{Checking the spatial discretization}
+Before interpreting a path, I wanted to know whether the same code could recover a field I already knew. I used the maze matrix assembly on a straight unit corridor with insulated sides and the same endpoint values. I prescribed $u(x)=1-x+\sin(\pi x)$, so that $-u''(x)=\pi^2\sin(\pi x)$. This source appears only in the verification problem. On $N$ equal intervals of width $h=1/N$, I solved $Lu_h=b+h^2f$. The centered second difference has second-order truncation error for this smooth solution. I therefore expect the maximum nodal error $E_h=\max_i|u_{h,i}-u(x_i)|$ to fall by about four each time I halve $h$.
+\begin{center}
+\begin{minipage}{.52\linewidth}\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=\linewidth,height=4.25cm,xlabel={Grid spacing $h$},ylabel={$E_h$},axis lines=left,grid=major,grid style={black!10},legend style={font=\footnotesize,draw=none},legend pos=north west]
+\addplot[teal!75!black,thick,mark=*] coordinates {(.125,.01295074672)(.0625,.00321896444)(.03125,.0008035776794)(.015625,.0002008218097)(.0078125,.00005020091591)};
+\addlegendentry{Measured}
+\addplot[orange!85!black,dashed,thick] coordinates {(.0078125,.00002441406)(.125,.00625)};
+\addlegendentry{$0.4h^2$}
+\end{loglogaxis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.44\linewidth}\centering
+\begin{tabular}{rrr}\toprule
+$N$ & $E_h$ & Order\\\midrule
+8 & $1.295\,10^{-2}$ & ---\\
+16 & $3.219\,10^{-3}$ & 2.0084\\
+32 & $8.036\,10^{-4}$ & 2.0021\\
+64 & $2.008\,10^{-4}$ & 2.0005\\
+128 & $5.020\,10^{-5}$ & 2.0001\\\bottomrule
 \end{tabular}
-\caption{Three-seed means after 600 updates. Loss is half the validation MSE. Fine/MLMC loss ranges are respectively $[4.157,7.829]$ and $[4.141,7.807]\times10^{-3}$.}
-\end{table}
-\begin{figure}[t]\centering
-\includegraphics[width=\linewidth]{Journal_Training_Performance.pdf}
-\caption{Validation loss versus updates and modeled work. Bands show three-seed ranges, not confidence intervals.}
-\end{figure}
-Modeled forward work is $d^2+dm$ per sample, local backward work is $dm+4d$, and an implicit adjoint adds $2d^3/3+2d^2$, with $d=12,m=4$. Counters include pilot work but omit validation, nonlinear scalar operations, and Python overhead. Timings include pilots and validation (Python 3.12/NumPy 2.3.5, ARM64 macOS).
+\end{minipage}
+\captionof{figure}{Grid refinement with the production corridor stencil. Each point is a numerical solve. The dashed line has slope two. The table gives the measured order $\log_2(E_{2h}/E_h)$ between consecutive grids.}
+\end{center}
+The finest pair gives order $2.00$. This verifies spatial accuracy on the smooth corridor. The full maze needs a second check because a straight corridor has no branches or junctions.
 
-Multilevel training matches fine-JFB loss with $4.50\times$ less modeled work; the runtime gain is $1.18\times$. Implicit training reaches lower loss, exposing persistent JFB approximation error. Matched learning rates are not separately optimized. Frozen-parameter sweeps over six contraction bounds and five base budgets give equal-MSE work gains of 1.59--8.79, excluding pilots; these are not measured SGD speedups.
 
-\section{PDE connection: the same maze, another fixed point}
-On the maze corridors $\Omega_m$, solve source-free heat diffusion with insulated walls and fixed start/goal patches:
-\begin{equation}
-\begin{aligned}
-\partial_t\phi-\kappa\Delta\phi&=0,\qquad \partial_n\phi|_{\Gamma_w}=0,\\
-\phi|_{\Gamma_s}&=1,\qquad \phi|_{\Gamma_g}=0.
-\end{aligned}
-\end{equation}
-At equilibrium, $\Delta\phi=0$: Laplace's equation, a classical navigation model \cite{laplace}. On the original $39\times39$ Cartesian maze mask (721 open cells), zero wall flux gives $\phi_i=d_i^{-1}\sum_{j\sim i}\phi_j$, averaging accessible neighbors. Eliminating fixed cells yields the grounded positive definite Laplacian system $L_mz^\star=b_m$ with 719 unknowns. Here $b_m$ comes from boundary values, not a volume source. Backward Euler defines a contractive recurrent update:
-\begin{equation}
-\begin{aligned}
-T_m(z)&=(I+\tau L_m)^{-1}(z+\tau b_m),\\
-q_m&=(1+\tau\lambda_{\min}(L_m))^{-1}<1,\\
-\|z-z^\star\|_2&\le\|L_mz-b_m\|_2/\lambda_{\min}(L_m).
-\end{aligned}
-\end{equation}
-This connects PDE relaxation and neural state refinement through shared fixed-point structure; the PDE map is prescribed rather than learned.
+\section*{What happens in the maze?}
+The original $39\times39$ maze has 721 open cells. Its graph is a tree, so there is exactly one path from entrance to exit. This gives another solution I can check by hand. If that path has $D$ edges, its potential at step $j$ is $1-j/D$. Each side branch stays at the value of its junction: there is no second outlet to drive a current. The resulting field satisfies the averaging rule at every free cell. The direct solve agrees with this tree solution to within $1.5\times10^{-14}$ in maximum absolute error.
 
-With $\tau=10^3$ and a reused sparse factorization, 192 heat updates reach relative residual $3.41\times10^{-11}$ and relative state error $3.43\times10^{-8}$; $q_m=0.9679$. Independent direct and conjugate-gradient solutions agree to $1.27\times10^{-13}$. The descending harmonic route matches the Bellman route cell-by-cell and independent breadth-first search (BFS): 248 moves. Bellman uses discounted neighbor maxima ($\gamma=0.985$) and converges in 249 sweeps; each heat update requires a sparse solve, so iteration counts do not establish a speedup.
+\begin{center}
+\href{https://github.com/Axel-Fraud/Multilevel-Jacobian-Free-Training/blob/main/Animations/Maze_PDE_Heat_Relaxation.gif}{\includegraphics[width=.91\linewidth]{Maze_PDE_Comparison.pdf}}
+\captionof{figure}{The discounted Bellman field (left) and harmonic potential (center) encode different quantities but trace the same 248 moves on this tree. At right, the backward Euler iterates approach the direct solution on the fixed maze. The orange curve bounds the state error. Click the figure to play the 2D heat-relaxation animation on GitHub.}
+\end{center}
 
-The original maze and six unseen tree mazes have unique routes matching BFS. On six looped variants, all harmonic routes are valid but two are longer than BFS (largest excess: 52 versus 44 moves). Harmonic navigation therefore need not minimize path length. These masked-grid tests make no mesh-convergence claim.
+To check the iteration itself, let $e^k=u^k-u^\star$ and subtract $Lu^\star=b$ from the backward Euler step. Since the grounded graph Laplacian is symmetric positive definite,
+\[
+e^{k+1}=(I+\tau L)^{-1}e^k,\qquad
+\frac{\|e^{k+1}\|_2}{\|e^k\|_2}\le \frac{1}{1+\tau\lambda_{\min}(L)}=0.9679\quad(e^k\ne0).
+\]
+Here $\tau=1000$ and $\lambda_{\min}(L)=3.3145\times10^{-5}$. Also $Le^k=Lu^k-b$, so dividing the residual norm by $\lambda_{\min}$ bounds the state error plotted in Figure 2. After 192 updates the relative state error was $3.43\times10^{-8}$. BFS independently confirmed the 248-move route.
 
-\section{Conclusion}
-Multilevel corrections recover fine-JFB training at lower modeled cost while retaining JFB bias. Heat relaxation supplies an independently verified PDE counterpart. The evidence is limited to synthetic regression, three seeds, and small maze tests; the neural network was not trained to solve mazes. A learned PDE solver would require new gradient, accuracy, and runtime experiments.
-\begin{thebibliography}{4}\footnotesize
-\setlength{\itemsep}{0pt}
-\bibitem{movahedi} S. Movahedi et al. \emph{Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers}. arXiv:2606.18206, 2026.
-\bibitem{fein} J. Fein-Ashley and P. Rashidinejad. \emph{Solve the Loop: Attractor Models for Language and Reasoning}. arXiv:2605.12466, 2026.
-\bibitem{jfb} S. W. Fung et al. JFB: Jacobian-Free Backpropagation for Implicit Networks. \emph{AAAI} 36(6):6648--6656, 2022.
-\bibitem{laplace} C. I. Connolly, J. B. Burns, and R. Weiss. Path planning using Laplace's equation. \emph{IEEE ICRA}, 2102--2106, 1990.
-\end{thebibliography}
-\noindent{\footnotesize Code: \href{https://github.com/Axel-Fraud/Multilevel-Jacobian-Free-Training}{Axel-Fraud/Multilevel-Jacobian-Free-Training}; PDE comparison: \texttt{P6\_Maze\_PDE.py} in this Overleaf project.}
+\section*{What changes when there are two ways out?}
+Why does opening a loop matter? With $0<\gamma=0.985<1$ and goal value one, Bellman's rule gives $V_i=\gamma\max_{j\sim i}V_j=\gamma^{d(i,g)}$, where $d(i,g)$ is the BFS distance. A neighbor on a shortest path is one step closer and attains the maximum. The harmonic rule averages over \emph{all} open neighbors. Current can split at a junction, so its steepest drop can lead to a longer route. Across six looped 2D mazes, harmonic descent reached the exit every time, but twice took extra steps. In one case it took 52 moves where BFS needed 44.
+
+I also explored this distinction in FIELD, an interactive $7\times7\times7$ maze app. Its harmonic solver averages neighboring graph values, while its discounted Bellman solver propagates the best neighboring value. For seed 43 the harmonic route took 50 moves and BFS took 24. For seed 44 both took 32. These are results on discrete 3D graphs. The corridor refinement study verifies the Python spatial stencil.
+
+\begin{center}
+\href{https://github.com/Axel-Fraud/Multilevel-Jacobian-Free-Training/tree/main/visualization}{\includegraphics[width=.94\linewidth,height=4.9cm,keepaspectratio]{field-desktop.png}}
+\captionof{figure}{FIELD compares two solvers on the same 3D maze. Click for the app source and launch guide.}
+\end{center}
+\section*{Outlook}
+Next I would hold maze size fixed and vary the number of loops to measure when downhill routes become longer. Refining a fixed physical junction would also test spatial accuracy beyond a straight corridor.
+
+\small
+\emph{AI use.} I used ChatGPT/Codex to program the 3D app, help implement and run the manufactured-solution check, prepare the convergence figure, and revise the report and repository documentation.
+\href{https://github.com/Axel-Fraud/Multilevel-Jacobian-Free-Training}{Project code, numerical outputs, and FIELD launch instructions.}
 \end{document}
